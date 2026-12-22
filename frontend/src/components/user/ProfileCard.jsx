@@ -1,6 +1,5 @@
 // src/components/user/ProfileCard.jsx
-import { Link } from 'react-router-dom';
-import { GitBranch, ExternalLink } from 'lucide-react';
+import { GitBranch, ExternalLink, Users, FileText } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
 import Badge from '../ui/Badge.jsx';
 import FollowButton from './FollowButton.jsx';
@@ -20,7 +19,7 @@ const ProfileCard = ({ user, postCount = 0 }) => {
   const online = isUserOnline(user._id);
 
   return (
-    <div className="card p-6 animate-fade-in">
+    <div className="card p-6 shadow-[var(--shadow-card)]">
       <div className="flex flex-col items-center text-center">
         <Avatar
           src={user.avatar}
@@ -30,58 +29,88 @@ const ProfileCard = ({ user, postCount = 0 }) => {
           className="mb-4"
         />
 
-        <h2 className="text-xl font-bold text-[var(--color-text-primary)]">{user.name}</h2>
-        <p className="text-[var(--color-text-muted)] text-sm mt-0.5">@{user.username}</p>
+        <h2 className="text-xl font-bold tracking-tight text-[var(--color-text-primary)]">
+          {user.name}
+        </h2>
+        <p className="text-[var(--color-text-muted)] text-sm font-mono mt-0.5">
+          @{user.username}
+        </p>
 
         {user.bio && (
-          <p className="text-[var(--color-text-secondary)] text-sm mt-3 leading-relaxed line-clamp-3">
+          <p className="text-[var(--color-text-secondary)] text-sm mt-3 leading-relaxed">
             {user.bio}
           </p>
         )}
 
-        {/* Stats */}
-        <div className="flex items-center gap-6 mt-4 py-4 border-t border-b border-[var(--color-border)] w-full justify-center">
-          <Link to={`/profile/${user.username}?tab=followers`} className="flex flex-col items-center hover:text-indigo-400 transition-colors">
-            <span className="font-bold text-[var(--color-text-primary)]">{user.followerCount ?? user.followers?.length ?? 0}</span>
-            <span className="text-xs text-[var(--color-text-muted)]">Followers</span>
-          </Link>
-          <Link to={`/profile/${user.username}?tab=following`} className="flex flex-col items-center hover:text-indigo-400 transition-colors">
-            <span className="font-bold text-[var(--color-text-primary)]">{user.followingCount ?? user.following?.length ?? 0}</span>
-            <span className="text-xs text-[var(--color-text-muted)]">Following</span>
-          </Link>
+        {/* GitHub-style Stats */}
+        <div className="grid grid-cols-3 gap-2 mt-5 py-3.5 border-t border-b border-[var(--color-border)] w-full">
           <div className="flex flex-col items-center">
-            <span className="font-bold text-[var(--color-text-primary)]">{postCount}</span>
-            <span className="text-xs text-[var(--color-text-muted)]">Posts</span>
+            <span className="font-bold font-mono text-base text-[var(--color-text-primary)]">
+              {user.followerCount ?? user.followers?.length ?? 0}
+            </span>
+            <span className="text-[11px] text-[var(--color-text-muted)] flex items-center gap-1">
+              <Users size={11} /> Followers
+            </span>
+          </div>
+          <div className="flex flex-col items-center border-x border-[var(--color-border)]">
+            <span className="font-bold font-mono text-base text-[var(--color-text-primary)]">
+              {user.followingCount ?? user.following?.length ?? 0}
+            </span>
+            <span className="text-[11px] text-[var(--color-text-muted)]">Following</span>
+          </div>
+          <div className="flex flex-col items-center">
+            <span className="font-bold font-mono text-base text-[var(--color-text-primary)]">
+              {postCount}
+            </span>
+            <span className="text-[11px] text-[var(--color-text-muted)] flex items-center gap-1">
+              <FileText size={11} /> Posts
+            </span>
           </div>
         </div>
 
         {/* Skills */}
         {user.skills && user.skills.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-4 justify-center">
-            {user.skills.slice(0, 8).map((skill) => (
-              <Badge key={skill} variant="brand">{skill}</Badge>
+            {user.skills.slice(0, 10).map((skill) => (
+              <Badge key={skill} variant="brand">
+                {skill}
+              </Badge>
             ))}
           </div>
         )}
 
         {/* Links */}
-        <div className="flex items-center gap-3 mt-4">
-          {user.githubUrl && (
-            <a href={user.githubUrl} target="_blank" rel="noopener noreferrer"
-              className="btn-ghost p-2 rounded-lg" title="GitHub">
-              <GitBranch size={18} />
-            </a>
-          )}
-          {user.portfolioUrl && (
-            <a href={user.portfolioUrl} target="_blank" rel="noopener noreferrer"
-              className="btn-ghost p-2 rounded-lg" title="Portfolio">
-              <ExternalLink size={18} />
-            </a>
-          )}
-        </div>
+        {(user.githubUrl || user.portfolioUrl) && (
+          <div className="flex items-center gap-2 mt-4">
+            {user.githubUrl && (
+              <a
+                href={user.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost px-3 py-1.5 rounded-lg text-xs"
+                title="GitHub"
+              >
+                <GitBranch size={14} />
+                GitHub
+              </a>
+            )}
+            {user.portfolioUrl && (
+              <a
+                href={user.portfolioUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost px-3 py-1.5 rounded-lg text-xs"
+                title="Portfolio"
+              >
+                <ExternalLink size={14} />
+                Portfolio
+              </a>
+            )}
+          </div>
+        )}
 
         {/* Follow button */}
-        <div className="mt-4 w-full">
+        <div className="mt-5 w-full">
           <FollowButton
             targetUserId={user._id}
             isFollowing={isFollowing}

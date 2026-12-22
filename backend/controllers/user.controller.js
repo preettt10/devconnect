@@ -215,14 +215,22 @@ export const searchUsers = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('Search query is required');
   }
 
+  const escaped = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(escaped, 'i');
+
   const query = {
-    $text: { $search: q },
+    $or: [
+      { username: regex },
+      { name: regex },
+      { bio: regex },
+      { skills: regex },
+    ],
   };
 
   const [users, total] = await Promise.all([
-    User.find(query, { score: { $meta: 'textScore' } })
+    User.find(query)
       .select('-password -refreshToken')
-      .sort({ score: { $meta: 'textScore' } })
+      .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
       .lean(),

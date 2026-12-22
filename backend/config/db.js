@@ -10,10 +10,10 @@ const RETRY_DELAY_MS = 5000;
 const connectDB = async (retryCount = 0) => {
   try {
     const conn = await mongoose.connect(process.env.MONGO_URI, {
-      // Modern Mongoose (8+) no longer needs these, but kept for clarity
+      dbName: 'devconnect',
     });
 
-    console.log(`✅ MongoDB connected: ${conn.connection.host}`);
+    console.log(`✅ MongoDB connected: ${conn.connection.host} (db: ${conn.connection.name})`);
 
     // Handle connection events after initial connect
     mongoose.connection.on('disconnected', () => {

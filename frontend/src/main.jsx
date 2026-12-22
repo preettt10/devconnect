@@ -10,6 +10,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { SocketProvider } from './context/SocketContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { MotionConfig } from 'framer-motion';
+import { TooltipProvider } from './components/ui/Tooltip.jsx';
 
 // ---- React Query client ----
 const queryClient = new QueryClient({
@@ -28,14 +29,16 @@ createRoot(document.getElementById('root')).render(
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <MotionConfig reducedMotion="user">
-            {/* AuthProvider wraps everything — must be inside QueryClientProvider
-                so AuthContext can use React Query if needed in future */}
-            <AuthProvider>
-              {/* SocketProvider depends on AuthContext */}
-              <SocketProvider>
-                <App />
-              </SocketProvider>
-            </AuthProvider>
+            <TooltipProvider>
+              {/* AuthProvider wraps everything — must be inside QueryClientProvider
+                  so AuthContext can use React Query if needed in future */}
+              <AuthProvider>
+                {/* SocketProvider depends on AuthContext */}
+                <SocketProvider>
+                  <App />
+                </SocketProvider>
+              </AuthProvider>
+            </TooltipProvider>
           </MotionConfig>
         </ThemeProvider>
         {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}

@@ -8,11 +8,11 @@ import { Eye, Edit, ImagePlus, X, Tag } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import AppLayout from '../components/layout/AppLayout.jsx';
-import Input from '../components/ui/Input.jsx';
-import { Textarea } from '../components/ui/Input.jsx';
+import Input, { Textarea } from '../components/ui/Input.jsx';
 import Button from '../components/ui/Button.jsx';
 import Badge from '../components/ui/Badge.jsx';
-import { PageLoader } from '../components/ui/Spinner.jsx';
+import CodeBlock from '../components/ui/CodeBlock.jsx';
+import { PostCardSkeleton } from '../components/ui/Skeleton.jsx';
 import { usePost, useUpdatePost } from '../hooks/usePosts.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../api/axios.js';
@@ -38,14 +38,21 @@ const EditPost = () => {
   const [deleteCover, setDeleteCover] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
 
-  const { register, handleSubmit, watch, setValue, reset, formState: { errors } } = useForm({
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm({
     resolver: zodResolver(schema),
   });
 
   const contentValue = watch('content', '');
   const tagInputValue = watch('tagInput', '');
+  const wordCount = contentValue.trim() ? contentValue.trim().split(/\s+/).length : 0;
 
-  // Populate form when post loads
   useEffect(() => {
     if (post) {
       reset({
@@ -58,7 +65,6 @@ const EditPost = () => {
     }
   }, [post, reset]);
 
-  // Redirect if not the author
   useEffect(() => {
     if (post && user && (post.author?._id || post.author) !== user._id) {
       toast.error('You can only edit your own posts');
@@ -93,37 +99,33 @@ const EditPost = () => {
       payload.coverImage = '';
     }
 
-    updatePost(
-      payload,
-      {
-        onSuccess: async () => {
-          if (coverFile) {
-            setUploadingCover(true);
-            const formData = new FormData();
-            formData.append('cover', coverFile);
-            try {
-              await api.post(`/posts/${id}/cover`, formData, {
-                headers: { 'Content-Type': 'multipart/form-data' },
-              });
-            } catch {
-              toast.error('Post updated but cover upload failed');
-            } finally {
-              setUploadingCover(false);
-            }
+    updatePost(payload, {
+      onSuccess: async () => {
+        if (coverFile) {
+          setUploadingCover(true);
+          const formData = new FormData();
+          formData.append('cover', coverFile);
+          try {
+            await api.post(`/posts/${id}/cover`, formData, {
+              headers: { 'Content-Type': 'multipart/form-data' },
+            });
+          } catch {
+            toast.error('Post updated but cover upload failed');
+          } finally {
+            setUploadingCover(false);
           }
-          navigate(`/posts/${id}`);
-        },
-      }
-    );
+        }
+        navigate(`/posts/${id}`);
+      },
+    });
   };
 
-  if (isLoading) return <PageLoader />;
-
-  if (!post) {
+  if (isLoading) {
     return (
-      <AppLayout>
-        <div className="card p-12 text-center">
-          <h2 className="text-xl font-bold">Post not found</h2>
+      <AppLayout sidebar={false}>
+        <div className="max-w-3xl mx-auto space-y-5">
+          <PostCardSkeleton />
+          <PostCardSkeleton />
         </div>
       </AppLayout>
     );
@@ -131,22 +133,28 @@ const EditPost = () => {
 
   return (
     <AppLayout sidebar={false}>
-      <div className="max-w-4xl mx-auto animate-fade-in">
-        {/* Header */}
+      <div className="max-w-3xl mx-auto">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">Edit Post</h1>
-          <button
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]">
+              Edit Post
+            </h1>
+            <p className="text-xs font-mono text-[var(--color-text-muted)] mt-0.5">
+              {wordCount} words · Markdown &amp; fenced code blocks supported
+            </p>
+          </div>
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => setPreview((v) => !v)}
-            className={`btn-ghost text-sm ${preview ? 'text-indigo-400' : ''}`}
-            id="toggle-preview"
+            leftIcon={preview ? <Edit size={14} /> : <Eye size={14} />}
           >
-            {preview ? <><Edit size={15} /> Edit</> : <><Eye size={15} /> Preview</>}
-          </button>
+            {preview ? 'Write' : 'Preview'}
+          </Button>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-          {/* Cover image preview & upload */}
           <div className="card overflow-hidden">
             {coverPreview ? (
               <div className="relative">
@@ -158,94 +166,98 @@ const EditPost = () => {
                     setCoverFile(null);
                     setDeleteCover(true);
                   }}
-                  className="absolute top-3 right-3 bg-black/50 rounded-lg p-1.5 hover:bg-black/70 transition-colors"
-                  title="Remove cover image"
+                  aria-label="Remove cover image"
+                  className="absolute top-3 right-3 bg-black/60 rounded-lg p-1.5 hover:bg-black/80 transition-colors cursor-pointer"
                 >
                   <X size={16} className="text-white" />
                 </button>
               </div>
             ) : (
-              <label className="flex flex-col items-center justify-center h-36 cursor-pointer 
-                               hover:bg-[var(--color-bg-elevated)] transition-colors group">
-                <ImagePlus size={28} className="text-[var(--color-text-muted)] group-hover:text-indigo-400 transition-colors mb-2" />
-                <span className="text-sm text-[var(--color-text-muted)] group-hover:text-[var(--color-text-secondary)] transition-colors">
-                  Add a cover image
+              <label className="flex flex-col items-center justify-center h-32 cursor-pointer hover:bg-[var(--color-bg-elevated)] transition-colors group">
+                <ImagePlus
+                  size={24}
+                  className="text-[var(--color-text-muted)] group-hover:text-indigo-400 transition-colors mb-1.5"
+                />
+                <span className="text-xs font-medium text-[var(--color-text-muted)] group-hover:text-[var(--color-text-secondary)] transition-colors">
+                  Add a cover image (optional)
                 </span>
-                <input type="file" accept="image/*" onChange={handleCoverChange} className="hidden" id="cover-upload" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverChange}
+                  className="hidden"
+                />
               </label>
             )}
           </div>
 
-          {/* Title */}
           <Input
             placeholder="Post title..."
-            id="post-title"
-            className="text-2xl font-bold h-auto py-4 bg-transparent border-none focus:ring-0 
-                       text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)]"
+            className="text-2xl font-bold h-auto py-3.5 bg-transparent border-0 border-b border-[var(--color-border)] rounded-none focus:ring-0 focus:border-indigo-500 px-0"
             error={errors.title?.message}
             {...register('title')}
           />
 
-          {/* Tags */}
-          <div className="card p-4">
+          <div className="card p-3.5">
             <div className="flex items-center gap-2 flex-wrap">
               <Tag size={15} className="text-[var(--color-text-muted)]" />
               {tags.map((tag) => (
-                <Badge
-                  key={tag}
-                  variant="brand"
-                  className="cursor-pointer"
-                  onClick={() => removeTag(tag)}
-                >
+                <Badge key={tag} variant="brand" onClick={() => removeTag(tag)}>
                   #{tag} <X size={10} className="ml-1" />
                 </Badge>
               ))}
               {tags.length < 5 && (
                 <input
                   type="text"
-                  placeholder="Add tags (press Enter)..."
-                  className="bg-transparent text-sm text-[var(--color-text-secondary)] 
-                             placeholder-[var(--color-text-muted)] outline-none flex-1 min-w-32"
+                  placeholder="Add up to 5 tags (press Enter)..."
+                  className="bg-transparent text-sm font-mono text-[var(--color-text-secondary)] placeholder-[var(--color-text-muted)] outline-none flex-1 min-w-36"
                   {...register('tagInput')}
                   onKeyDown={addTag}
-                  id="tag-input"
                 />
               )}
             </div>
           </div>
 
-          {/* Content / Preview */}
           {preview ? (
-            <div className="card p-8 prose-devconnect min-h-64">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            <div className="card p-6 sm:p-8 prose-devconnect min-h-72 shadow-[var(--shadow-card)]">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  code({ className, children, ...props }) {
+                    const match = /language-(\w+)/.exec(className || '');
+                    const raw = String(children).replace(/\n$/, '');
+                    if (match || raw.includes('\n')) {
+                      return <CodeBlock code={raw} language={match?.[1] || 'code'} className="my-4" />;
+                    }
+                    return (
+                      <code className={className} {...props}>
+                        {children}
+                      </code>
+                    );
+                  },
+                  pre({ children }) {
+                    return <>{children}</>;
+                  },
+                }}
+              >
                 {contentValue || '*Nothing to preview yet...*'}
               </ReactMarkdown>
             </div>
           ) : (
             <Textarea
               placeholder="Write your post in Markdown..."
-              id="post-content"
-              rows={20}
-              className="font-mono text-sm"
+              rows={18}
+              className="font-mono text-sm leading-relaxed"
               error={errors.content?.message}
               {...register('content')}
             />
           )}
 
-          {/* Actions */}
           <div className="flex items-center justify-end gap-3 pb-8">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => navigate(`/posts/${id}`)}
-            >
+            <Button type="button" variant="secondary" onClick={() => navigate(-1)}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              isLoading={isPending || uploadingCover}
-              id="save-post"
-            >
+            <Button type="submit" isLoading={isPending || uploadingCover}>
               Save Changes
             </Button>
           </div>

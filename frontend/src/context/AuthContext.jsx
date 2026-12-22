@@ -48,27 +48,44 @@ const authReducer = (state, action) => {
 // ---- Context ----
 const AuthContext = createContext(null);
 
+// Deduplicate concurrent refresh calls (e.g. React StrictMode double-mount)
+let restorePromise = null;
+
 export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
   // ---- On mount: try to restore session via refresh token cookie ----
   useEffect(() => {
+    let active = true;
+
     const restoreSession = async () => {
       try {
-        const { data } = await api.post('/auth/refresh');
+        if (!restorePromise) {
+          restorePromise = api.post('/auth/refresh').finally(() => {
+            restorePromise = null;
+          });
+        }
+        const { data } = await restorePromise;
         const newToken = data.data.accessToken;
         setAccessToken(newToken);
 
         // Fetch current user
         const userRes = await api.get('/auth/me');
-        dispatch({ type: 'LOGIN', payload: { user: userRes.data.data.user } });
+        if (active) {
+          dispatch({ type: 'LOGIN', payload: { user: userRes.data.data.user } });
+        }
       } catch {
         // No valid refresh token — user is logged out
-        dispatch({ type: 'LOGOUT' });
+        if (active) {
+          dispatch({ type: 'LOGOUT' });
+        }
       }
     };
 
     restoreSession();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // ---- login(): called after successful login API response ----

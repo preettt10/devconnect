@@ -225,7 +225,13 @@ export const searchPosts = asyncHandler(async (req, res) => {
   const query = {};
 
   if (q) {
-    query.$text = { $search: q };
+    const escaped = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(escaped, 'i');
+    query.$or = [
+      { title: regex },
+      { content: regex },
+      { tags: regex },
+    ];
   }
 
   if (tags) {
@@ -233,12 +239,9 @@ export const searchPosts = asyncHandler(async (req, res) => {
     query.tags = { $in: tagList };
   }
 
-  const sortObj = q ? { score: { $meta: 'textScore' } } : { createdAt: -1 };
-  const projection = q ? { score: { $meta: 'textScore' } } : {};
-
   const [posts, total] = await Promise.all([
-    Post.find(query, projection)
-      .sort(sortObj)
+    Post.find(query)
+      .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
       .populate('author', 'username name avatar')

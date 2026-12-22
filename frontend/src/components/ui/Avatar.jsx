@@ -1,4 +1,7 @@
 // src/components/ui/Avatar.jsx
+import { useState } from 'react';
+import { cn } from '../../lib/utils.js';
+
 const sizeClasses = {
   xs: 'w-6 h-6 text-xs',
   sm: 'w-8 h-8 text-sm',
@@ -9,30 +12,39 @@ const sizeClasses = {
 };
 
 const Avatar = ({ src, alt, name = '?', size = 'md', className = '', online = false }) => {
+  const [imgError, setImgError] = useState(false);
+
   const initials = name
-    ? name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
+    ? name
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2)
     : '?';
 
   return (
-    <div className={`relative inline-flex flex-shrink-0 ${className}`}>
-      {src ? (
+    <div className={cn('relative inline-flex flex-shrink-0', className)}>
+      {src && !imgError ? (
         <img
           src={src}
           alt={alt || name}
-          className={`avatar ${sizeClasses[size]}`}
+          loading="lazy"
+          onError={() => setImgError(true)}
+          className={cn('avatar ring-1 ring-[var(--color-border)]', sizeClasses[size])}
         />
       ) : (
         <div
-          className={`avatar ${sizeClasses[size]} bg-gradient-to-br from-indigo-500 to-purple-600 
-                      flex items-center justify-center font-semibold text-white`}
+          className={cn(
+            'avatar bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-semibold text-white ring-1 ring-white/10',
+            sizeClasses[size]
+          )}
           title={name}
         >
           {initials}
         </div>
       )}
-      {online && (
-        <span className="absolute bottom-0 right-0 online-dot" title="Online" />
-      )}
+      {online && <span className="absolute bottom-0 right-0 online-dot" title="Online" />}
     </div>
   );
 };
