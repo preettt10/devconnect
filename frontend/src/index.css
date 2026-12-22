@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 @layer base {
-  :root {
-    --color-bg-primary: #0a0a0f;
-    --color-bg-secondary: #111117;
-    --color-bg-card: #16161e;
+  :root,
+  [data-theme='dark'] {
+    --color-bg-primary: #09090b;
+    --color-bg-secondary: #111116;
+    --color-bg-card: #15151c;
     --color-bg-elevated: #1c1c26;
-    --color-border: #2a2a38;
-    --color-border-light: #3a3a4e;
+    --color-border: #272734;
+    --color-border-light: #38384a;
 
     --color-brand-400: #818cf8;
     --color-brand-500: #6366f1;
@@ -16,9 +17,35 @@
     --color-accent-400: #34d399;
     --color-accent-500: #10b981;
 
-    --color-text-primary: #f0f0ff;
-    --color-text-secondary: #a0a0b8;
-    --color-text-muted: #6b6b88;
+    --color-text-primary: #f4f4f8;
+    --color-text-secondary: #a1a1b5;
+    --color-text-muted: #6e6e85;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.2);
+    --shadow-elevated: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  [data-theme='light'] {
+    --color-bg-primary: #f8fafc;
+    --color-bg-secondary: #f1f5f9;
+    --color-bg-card: #ffffff;
+    --color-bg-elevated: #f1f5f9;
+    --color-border: #e2e8f0;
+    --color-border-light: #cbd5e1;
+
+    --color-brand-400: #6366f1;
+    --color-brand-500: #4f46e5;
+    --color-brand-600: #4338ca;
+
+    --color-accent-400: #10b981;
+    --color-accent-500: #059669;
+
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #475569;
+    --color-text-muted: #64748b;
+
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 16px rgba(15, 23, 42, 0.04);
+    --shadow-elevated: 0 10px 25px rgba(15, 23, 42, 0.08);
   }
 
   * {
